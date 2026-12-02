@@ -8,7 +8,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="uk">
-      <body className="bg-background text-body text-foreground">{children}</body>
+      <body className="min-h-dvh bg-background bg-[url('/images/background/space-web.webp')] bg-cover bg-fixed bg-center text-sm text-foreground">
+        {children}
+      </body>
     </html>
   );
 }

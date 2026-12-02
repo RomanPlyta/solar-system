@@ -3,10 +3,8 @@ import { fetchPlanetaryPositions } from '@solar/api';
 import { BODIES, type BodyId } from './bodies';
 import { normalizeAngle } from './geometry';
 
-export type Status = 'idle' | 'loading' | 'succeeded' | 'failed';
-
-export interface PlanetsState {
-  status: Status;
+interface PlanetsState {
+  status: 'idle' | 'loading' | 'succeeded' | 'failed';
   longitudes: Partial<Record<BodyId, number>>;
 }
 
@@ -15,17 +13,14 @@ const initialState: PlanetsState = {
   longitudes: {},
 };
 
-export const loadPlanets = createAsyncThunk('planets/load', fetchPlanetaryPositions, {
-  condition: (_, { getState }) =>
-    (getState() as { planets: PlanetsState }).planets.status !== 'loading',
-});
+export const loadPlanets = createAsyncThunk('planets/load', fetchPlanetaryPositions);
 
 export const planetsSlice = createSlice({
   name: 'planets',
   initialState,
   reducers: {
     planetMoved(state, action: PayloadAction<{ id: BodyId; longitude: number }>) {
-      state.longitudes[action.payload.id] = normalizeAngle(action.payload.longitude);
+      state.longitudes[action.payload.id] = action.payload.longitude;
     },
   },
   extraReducers: (builder) => {
@@ -33,12 +28,11 @@ export const planetsSlice = createSlice({
       .addCase(loadPlanets.pending, (state) => {
         state.status = 'loading';
       })
-      .addCase(loadPlanets.fulfilled, (state, action) => {
+      .addCase(loadPlanets.fulfilled, (state, { payload: { bodies } }) => {
         state.status = 'succeeded';
-        state.longitudes = {};
-        for (const body of BODIES) {
-          const source = action.payload.bodies[body.source];
-          if (source) state.longitudes[body.id] = normalizeAngle(source.longitude + body.offset);
+        for (const { id } of BODIES) {
+          state.longitudes[id] =
+            id === 'earth' ? normalizeAngle(bodies.sun.longitude + 180) : bodies[id].longitude;
         }
       })
       .addCase(loadPlanets.rejected, (state) => {

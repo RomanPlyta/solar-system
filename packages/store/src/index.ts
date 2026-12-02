@@ -1,11 +1,6 @@
 export { Provider as StoreProvider } from 'react-redux';
-export { BODIES } from './bodies';
-export type { BodyDefinition, BodyId } from './bodies';
-export { longitudeToPoint, pointToLongitude, SUN_SIZE, SYSTEM_SIZE } from './geometry';
-export type { Point } from './geometry';
+export { BODIES, SUN_SIZE, type BodyId } from './bodies';
+export { pointToLongitude, type Point } from './geometry';
 export { loadPlanets, planetMoved } from './planetsSlice';
-export type { PlanetsState, Status } from './planetsSlice';
-export { selectPlanets, selectStatus } from './selectors';
-export type { Planet } from './selectors';
+export { selectPlanets, selectStatus, type Planet } from './selectors';
 export { makeStore, useAppDispatch, useAppSelector } from './store';
-export type { AppDispatch, AppStore, RootState } from './store';

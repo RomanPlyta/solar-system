@@ -1,14 +1,20 @@
 'use client';
 
-import { loadPlanets, selectStatus, useAppDispatch, useAppSelector } from '@solar/store';
+import {
+  loadPlanets,
+  selectPlanets,
+  selectStatus,
+  useAppDispatch,
+  useAppSelector,
+} from '@solar/store';
 import { copy } from '@solar/ui';
 import { useEffect } from 'react';
-import { PlanetList } from './PlanetList';
 import { SolarSystem } from './SolarSystem';
 
 export function SolarSystemPage() {
   const dispatch = useAppDispatch();
   const status = useAppSelector(selectStatus);
+  const planets = useAppSelector(selectPlanets);
   const refresh = () => void dispatch(loadPlanets());
 
   useEffect(() => {
@@ -16,26 +22,32 @@ export function SolarSystemPage() {
   }, [dispatch]);
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-screen">
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="text-title font-semibold">{copy.title}</h1>
+    <main className="flex min-h-dvh flex-col items-center gap-4 p-4 lg:flex-row lg:items-start lg:justify-center">
+      <SolarSystem />
+
+      <aside className="flex w-full max-w-sm flex-col gap-4 lg:w-56 lg:shrink-0">
         <button
           type="button"
           onClick={refresh}
           disabled={status === 'loading'}
-          className="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
+          className="rounded bg-foreground px-4 py-2 font-semibold text-background disabled:opacity-50"
         >
           {copy.refresh}
         </button>
-      </header>
 
-      {status === 'loading' && <p className="text-muted">{copy.loading}</p>}
-      {status === 'failed' && <p className="text-muted">{copy.error}</p>}
+        {status === 'loading' && <p className="opacity-60">{copy.loading}</p>}
+        {status === 'failed' && <p className="opacity-60">{copy.error}</p>}
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        <SolarSystem />
-        <PlanetList />
-      </div>
+        <h2 className="font-semibold">{copy.planets}</h2>
+        <ul className="divide-y divide-line">
+          {planets.map((planet) => (
+            <li key={planet.id} className="flex justify-between py-1">
+              <span>{planet.name}</span>
+              <span className="opacity-60">{planet.longitude.toFixed(1)}°</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </main>
   );
 }

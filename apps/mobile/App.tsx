@@ -11,7 +11,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StoreProvider store={store}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <SolarSystemScreen />
       </StoreProvider>
     </SafeAreaProvider>

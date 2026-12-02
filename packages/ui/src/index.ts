@@ -1,2 +1,2 @@
-export { colors, fontSize, spacing } from './tokens';
+export { colors } from './tokens';
 export { copy } from './copy';

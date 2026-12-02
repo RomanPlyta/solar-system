@@ -1,9 +1,9 @@
 import { createSelector } from '@reduxjs/toolkit';
-import { BODIES, type BodyDefinition } from './bodies';
+import { BODIES, type Body } from './bodies';
 import { longitudeToPoint, type Point } from './geometry';
 import type { RootState } from './store';
 
-export interface Planet extends BodyDefinition {
+export interface Planet extends Body {
   longitude: number;
   position: Point;
 }

@@ -1,94 +1,50 @@
-# Сонячна система
+Асети планет бралися с офіційного сайту NASA https://images.nasa.gov/
+Сонце і задні фони це рондомні картинки з інтернету
+Також у всіх зображень було вирізано фон і переведено в формат webp для меньшої ваги через сайт https://squoosh.app/
 
-Сторінка із сонячною системою: планети розташовані на орбітах відповідно до даних
-[FreeHoroscopeAPI](https://freehoroscopeapi.com/explorer?endpoint=planetary-positions),
-їх можна перетягувати вздовж орбіт (Drag & Drop), а кнопка «Оновити дані» завантажує
-актуальні положення.
+# Структура проекту (Без системних файлів, а тільки реалізація)
+/apps.....................................Файли обох додатків
+    /mobile...............................Файли мобільної версії
+        /assets/images....................Зображення планет, сонця та заднього фону
+        /src..............................Код мобільної версії
+            /components...................Компоненти мобільної версії
+                SolarSystem.tsx...........Схема: орбіти, Сонце зі світінням, планети та їх перетягування
+            /screens......................Екрани мобільної версії
+                SolarSystemScreen.tsx.....Головний екран
+    /web..................................Файли веб версії
+        /public/images....................Зображення планет, сонця та заднього фону
+        /src..............................Код веб версії
+            /components...................Компоненти веб версії
+                SolarSystem.tsx...........Схема: орбіти, Сонце зі світінням, планети та їх перетягування
+                SolarSystemPage.tsx.......Вміст сторінки
+                StoreProvider.tsx.........Створює Redux-стор і передає його компонентам
+    /packages.............................Спільний код обох версій
+        /api/src/index.ts.................функціє що звертаїться до API і повертає довготу плнет
+        /store............................Redux Toolkit
+            bodies.ts.....................Данні про ланети (назва, радіус орбіти, і скейли)
+            geometry.ts...................Розрахунки для відображення і перетягування планет
+            planetsSlice.ts...............Стани в Redux. Статус загрузки і довготи планет. Визов API і роріхунок землі як Сонце + 180. Збереження довготи після перетягування
+            selectors.ts..................Готовий список планет с координатами
+            store.ts......................Створення стору і типізація хуків
+            index.ts......................Експорт
+        /ui...............................Спільний дизайн
+            tokens.ts.....................Кольори
+            tailwind-preset.ts............Робить з кольорів класи для Tailwind
+            copy.ts.......................Весь інтерфейс
+            index.ts......................Експорт
 
-## Стек
+# Запуск
 
-- **Веб:** Next.js (TypeScript), Tailwind CSS, Redux Toolkit
-- **Мобільний:** React Native, Expo, NativeWind
-- **Монорепозиторій:** npm workspaces, Turborepo, GitHub Actions
+`npm install` - Встановлення залежностей
 
-## Структура
+Вебзастосунок (http://localhost:3000): `npm run dev:web`
 
-```
-apps/
-  web/                         Next.js
-    public/images/planets/     зображення планет і Сонця
-    public/images/background/  фонове зображення
-    src/config/images.ts       підключення зображень
-  mobile/                      Expo
-    assets/images/planets/     зображення планет і Сонця
-    assets/images/background/  фонове зображення
-    src/config/images.ts       підключення зображень
-packages/
-  api/      запит до API та типи даних
-  store/    Redux Toolkit store, slice, селектори, обчислення положення планет на орбітах
-  ui/       дизайн-токени та спільний Tailwind/NativeWind preset, тексти інтерфейсу
-  config/   спільні налаштування TypeScript, ESLint і Prettier
-```
+Мобільний застосунок (QR-код у Expo Go):`npm run dev:mobile`
 
-## Встановлення
+# Команди
 
-```bash
-npm install
-```
-
-## Запуск
-
-Вебзастосунок (http://localhost:3000):
-
-```bash
-npm run dev:web
-```
-
-Мобільний застосунок (відскануйте QR-код у Expo Go):
-
-```bash
-npm run dev:mobile
-```
-
-## Команди
-
-| Команда             | Опис                                 |
-| ------------------- | ------------------------------------ |
-| `npm run build`     | збірка всіх застосунків              |
-| `npm run lint`      | ESLint у всьому репозиторії          |
-| `npm run typecheck` | перевірка типів у всьому репозиторії |
-| `npm run check`     | lint + typecheck                     |
-| `npm run format`    | форматування Prettier                |
-
-## Як розташовуються планети
-
-API повертає екліптичну довготу кожного тіла (запит з `zodiac=tropical`). Кут планети на
-орбіті дорівнює її довготі: 0° — ліворуч, далі проти годинникової стрілки. Земля
-обчислюється як довгота Сонця + 180°. Відстані між орбітами умовні.
-
-## Як додати зображення
-
-Веб — покладіть файл у `apps/web/public/images/planets/` і вкажіть шлях у
-`apps/web/src/config/images.ts`:
-
-```ts
-export const planetImages: Partial<Record<BodyId, string>> = {
-  earth: '/images/planets/earth.png',
-};
-
-export const sunImage: string | null = '/images/planets/sun.png';
-
-export const backgroundImage: string | null = '/images/background/space.jpg';
-```
-
-Мобільний — покладіть файл у `apps/mobile/assets/images/planets/` і підключіть у
-`apps/mobile/src/config/images.ts`:
-
-```ts
-export const planetImages: Partial<Record<BodyId, ImageSourcePropType>> = {
-  earth: require('../../assets/images/planets/earth.png'),
-};
-```
-
-Поки зображення не вказане, замість нього показується коло кольору з дизайн-токенів
-(`packages/ui/src/tokens.ts`).
+`npm run build` - збірка всіх застосунків
+`npm run lint` - ESLint у всьому репозиторії
+`npm run typecheck` - перевірка типів у всьому репозиторії
+`npm run check` - lint + typecheck
+`npm run format` - форматування Prettier

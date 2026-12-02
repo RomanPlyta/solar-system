@@ -6,79 +6,69 @@ import {
   pointToLongitude,
   selectPlanets,
   SUN_SIZE,
-  SYSTEM_SIZE,
   useAppDispatch,
   useAppSelector,
   type BodyId,
 } from '@solar/store';
 import { copy } from '@solar/ui';
-import { useRef, useState, type PointerEvent } from 'react';
-import { backgroundImage, planetImages, sunImage } from '@/config/images';
-import { CelestialBody } from './CelestialBody';
+import Image from 'next/image';
+import type { PointerEvent } from 'react';
 
-const percent = (value: number) => `${(value / SYSTEM_SIZE) * 100}%`;
+const centered = 'absolute -translate-x-1/2 -translate-y-1/2';
 
 export function SolarSystem() {
   const dispatch = useAppDispatch();
   const planets = useAppSelector(selectPlanets);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [draggingId, setDraggingId] = useState<BodyId | null>(null);
 
-  const startDrag = (id: BodyId) => (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDraggingId(id);
-  };
-
-  const drag = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!draggingId || !rect) return;
+  const drag = (id: BodyId) => (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const rect = event.currentTarget.parentElement!.getBoundingClientRect();
     const point = {
-      x: ((event.clientX - rect.left) / rect.width) * SYSTEM_SIZE,
-      y: ((event.clientY - rect.top) / rect.height) * SYSTEM_SIZE,
+      x: ((event.clientX - rect.left) / rect.width) * 100,
+      y: ((event.clientY - rect.top) / rect.height) * 100,
     };
-    dispatch(planetMoved({ id: draggingId, longitude: pointToLongitude(point) }));
+    dispatch(planetMoved({ id, longitude: pointToLongitude(point) }));
   };
-
-  const stopDrag = () => setDraggingId(null);
 
   return (
-    <div
-      ref={containerRef}
-      className="relative aspect-square w-full max-w-[640px] touch-none select-none bg-cover bg-center"
-      style={backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined}
-    >
+    <div className="relative aspect-square w-full max-w-[calc(100dvh-2rem)] touch-none select-none">
       {BODIES.map((body) => (
         <div
           key={body.id}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-orbit"
-          style={{ width: percent(body.orbit * 2), height: percent(body.orbit * 2) }}
+          className={`${centered} left-1/2 top-1/2 rounded-full border border-line`}
+          style={{ width: `${body.orbit * 2}%`, height: `${body.orbit * 2}%` }}
         />
       ))}
 
-      <CelestialBody
-        name={copy.sun}
-        image={sunImage}
-        className="bg-sun"
-        style={{ left: '50%', top: '50%', width: percent(SUN_SIZE), height: percent(SUN_SIZE) }}
-      />
+      <div
+        className={`${centered} left-1/2 top-1/2 drop-shadow-[0_0_2vmin_theme(colors.sun-glow)]`}
+        style={{ width: `${SUN_SIZE}%`, height: `${SUN_SIZE}%` }}
+      >
+        <Image src="/images/planets/sun.webp" alt={copy.sun} fill sizes="20vw" />
+      </div>
 
       {planets.map((planet) => (
-        <CelestialBody
+        <div
           key={planet.id}
-          name={planet.name}
-          image={planetImages[planet.id] ?? null}
-          className={`bg-planet ${draggingId === planet.id ? 'cursor-grabbing' : 'cursor-grab'}`}
+          className={`${centered} cursor-grab active:cursor-grabbing`}
           style={{
-            left: percent(planet.position.x),
-            top: percent(planet.position.y),
-            width: percent(planet.size),
-            height: percent(planet.size),
+            left: `${planet.position.x}%`,
+            top: `${planet.position.y}%`,
+            width: `${planet.size}%`,
+            height: `${planet.size}%`,
           }}
-          onPointerDown={startDrag(planet.id)}
-          onPointerMove={drag}
-          onPointerUp={stopDrag}
-          onPointerCancel={stopDrag}
-        />
+          onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+          onPointerMove={drag(planet.id)}
+        >
+          <Image
+            src={`/images/planets/${planet.id}.webp`}
+            alt={planet.name}
+            fill
+            sizes="10vw"
+            draggable={false}
+            className="object-contain"
+          />
+        </div>
       ))}
     </div>
   );
