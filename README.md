@@ -46,6 +46,8 @@
 
 Мобільний застосунок (QR-код у Expo Go):`npm run dev:mobile`
 
+Pages: https://romanplyta.github.io/solar-system/
+
 # Команди
 
 - `npm run build` - збірка всіх застосунків
