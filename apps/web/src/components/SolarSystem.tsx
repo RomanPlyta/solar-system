@@ -13,6 +13,7 @@ import {
 import { copy } from '@solar/ui';
 import Image from 'next/image';
 import type { PointerEvent } from 'react';
+import { basePath } from '@/basePath';
 
 const centered = 'absolute -translate-x-1/2 -translate-y-1/2';
 
@@ -44,7 +45,7 @@ export function SolarSystem() {
         className={`${centered} left-1/2 top-1/2 drop-shadow-[0_0_2vmin_theme(colors.sun-glow)]`}
         style={{ width: `${SUN_SIZE}%`, height: `${SUN_SIZE}%` }}
       >
-        <Image src="/images/planets/sun.webp" alt={copy.sun} fill sizes="20vw" />
+        <Image src={`${basePath}/images/planets/sun.webp`} alt={copy.sun} fill sizes="20vw" />
       </div>
 
       {planets.map((planet) => (
@@ -61,7 +62,7 @@ export function SolarSystem() {
           onPointerMove={drag(planet.id)}
         >
           <Image
-            src={`/images/planets/${planet.id}.webp`}
+            src={`${basePath}/images/planets/${planet.id}.webp`}
             alt={planet.name}
             fill
             sizes="10vw"
