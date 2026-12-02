@@ -1,0 +1,9 @@
+import preset from '@solar/ui/tailwind-preset';
+import type { Config } from 'tailwindcss';
+
+const config = {
+  content: ['./src/**/*.{ts,tsx}'],
+  presets: [preset],
+} satisfies Config;
+
+export default config;

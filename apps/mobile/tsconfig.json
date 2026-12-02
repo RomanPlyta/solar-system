@@ -1,0 +1,4 @@
+{
+  "extends": "@solar/config/tsconfig/expo.json",
+  "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts"]
+}

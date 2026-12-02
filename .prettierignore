@@ -1,0 +1,7 @@
+node_modules
+.turbo
+.next
+.expo
+dist
+package-lock.json
+apps/web/next-env.d.ts

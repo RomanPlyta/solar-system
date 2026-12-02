@@ -1,0 +1,30 @@
+{
+  "name": "solar-system-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "npm@11.11.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "turbo run dev --filter=@solar/web",
+    "dev:mobile": "npm run start --workspace=@solar/mobile",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "check": "turbo run lint typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "prettier": "@solar/config/prettier",
+  "devDependencies": {
+    "@solar/config": "*",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3"
+  }
+}
